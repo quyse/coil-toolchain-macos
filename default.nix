@@ -8,7 +8,7 @@
 }:
 
 rec {
-  catalogVersions = "14-13-12-10.16-10.15-10.14-10.13-10.12-10.11-10.10-10.9-mountainlion-lion-snowleopard-leopard";
+  catalogVersions = "26-15-14-13-12-10.16-10.15-10.14-10.13-10.12-10.11-10.10-10.9-mountainlion-lion-snowleopard-leopard";
 
   catalogPlist = fetchPlist "https://swscan.apple.com/content/catalogs/others/index-${catalogVersions}.merged-1.sucatalog";
   catalog = lib.importJSON catalogPlist;
@@ -149,7 +149,7 @@ rec {
         "-global nec-usb-xhci.msi=off"
         "-global ICH9-LPC.acpi-pci-hotplug-with-bridge-support=off"
         "-device ich9-ahci,id=sata"
-        "-drive if=pflash,format=raw,readonly=on,file=${osxkvm}/OVMF_CODE.fd"
+        "-drive if=pflash,format=raw,readonly=on,file=${pkgs.OVMF.fd}/FV/OVMF_CODE.fd"
         "-drive if=pflash,format=qcow2,file=${vars}"
         "-drive id=OpenCoreBoot,if=none,snapshot=on,format=qcow2,file=${osxkvm}/OpenCore/OpenCore.qcow2"
         "-device ide-hd,bus=sata.0,drive=OpenCoreBoot,model=OpenCoreBoot"
@@ -329,7 +329,7 @@ rec {
       mkdir $out
       ${qemu}/bin/qemu-img create -qf qcow2 $out/hdd.qcow2 256G
       ${qemu}/bin/qemu-img create -qf qcow2 installhdd.qcow2 128G
-      ${qemu}/bin/qemu-img convert -f raw -O qcow2 ${osxkvm}/OVMF_VARS-1024x768.fd $out/vars.qcow2
+      ${qemu}/bin/qemu-img convert -f raw -O qcow2 ${pkgs.OVMF.fd}/FV/OVMF_VARS.fd $out/vars.qcow2
       ${runInstall {
         hdd = "$out/hdd.qcow2";
         vars = "$out/vars.qcow2";
@@ -384,7 +384,7 @@ rec {
             "-device ide-hd,bus=sata.2,drive=MountHDD,model=MountHDD"
           ];
         }}
-        for j in {1..30}
+        for j in {1..100}
         do
           if ${ssh_run "true"}
           then
@@ -497,8 +497,8 @@ rec {
 
   qemu = pkgs.qemu_kvm;
 
-  # macOS Ventura
-  majorOSVersion = "13";
+  # macOS Tahoe
+  majorOSVersion = "26";
   latestOSVersion = lib.pipe allOSInstallers [
     (lib.filter (info: lib.hasPrefix "${majorOSVersion}." info.version && builtins.compareVersions info.version majorOSVersion >= 0))
     (lib.sort (a: b: [(builtins.compareVersions a.version b.version) a.date] > [0 b.date]))
@@ -575,7 +575,7 @@ rec {
     inherit (packages) initialImage;
     clToolsImage = packages.clToolsImage {};
 
-    autoUpdateScript_disabled = pkgs.writeShellScript "autoUpdateScript" ''
+    autoUpdateScript = pkgs.writeShellScript "autoUpdateScript" ''
       set -euo pipefail
 
       nix build -L --impure --expr ${lib.escapeShellArg ''
