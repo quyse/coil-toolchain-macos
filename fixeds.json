@@ -1,9 +1,15 @@
 {
   "fetchgit": {
-    "https://github.com/kholia/OSX-KVM.git": {
-      "rev": "4c378a4b5e0b219783683012bec680325eb40719",
-      "sha256": "077f8q6c83rin432f8k07450d64grk6s3bfv3w29rd8dd5c1cqq6",
-      "url": "https://github.com/kholia/OSX-KVM.git"
+    "https://github.com/acidanthera/OpenCorePkg.git##latest_release": {
+      "rev": "6fe4d15cb66596d99d8cfedce69d8fc6dad71886",
+      "sha256": "09kjlimf9gb6dxay14c03y94vfkihw46r63z00isz8xfq2rw9m5f",
+      "tag": "1.0.8",
+      "url": "https://github.com/acidanthera/OpenCorePkg.git"
+    },
+    "https://github.com/acidanthera/audk.git": {
+      "rev": "dfd5516702b4911f1fc1919a429d637b456df913",
+      "sha256": "0zczbxm0301vfw2fx36lbaijwmiq1bfrcacmkvyqyww8i0ilin0d",
+      "url": "https://github.com/acidanthera/audk.git"
     }
   },
   "fetchurl": {

@@ -120,23 +120,29 @@ rec {
   ];
 
   openCoreImage = let
-    patchConfigPy = pkgs.writeText "patch_opencore_config.py" ''
+    generateConfigPy = pkgs.writeText "generate_opencore_config.py" ''
       import plistlib, sys
 
       with open(sys.argv[1], 'rb') as f:
           cfg = plistlib.load(f)
 
-      # Keep only SSDT-EC.aml (other SSDTs listed in OSX-KVM config.plist are absent)
-      cfg['ACPI']['Add'] = [e for e in cfg['ACPI']['Add'] if e['Path'] == 'SSDT-EC.aml']
+      # Remove sample warning keys
+      for k in [k for k in cfg if k.startswith('#')]:
+          del cfg[k]
+
+      # Use compiled SSDT-EC.aml (USBX + EC under \_SB.PCI0 for QEMU q35)
+      cfg['ACPI']['Add'] = [{
+          'Comment': 'SSDT-EC.aml',
+          'Enabled': True,
+          'Path': 'SSDT-EC.aml',
+      }]
+      cfg['ACPI']['Delete'] = []
+      cfg['ACPI']['Patch'] = []
       # Ensure reliable reboot/shutdown on QEMU q35 without hanging at MACH Reboot
       cfg['ACPI']['Quirks']['FadtEnableReset'] = True
 
-      # Remove bundled/nonexistent kexts (QEMU isa-applesmc provides SMC natively)
-      cfg['Kernel']['Add'] = []
-
-      # Scan APFS and HFS+ volumes only (exclude FAT32 ESP to prevent OpenCore boot-loop)
-      cfg['Misc']['Security']['ScanPolicy'] = 0x301
-
+      cfg['Booter']['MmioWhitelist'] = []
+      cfg['Booter']['Patch'] = []
       # Booter quirks required by modern nixpkgs OVMF (EDK2 MATs/W^X)
       bq = cfg['Booter']['Quirks']
       bq['AvoidRuntimeDefrag'] = True
@@ -146,26 +152,69 @@ rec {
       bq['SetupVirtualMap'] = True
       bq['SyncRuntimePermissions'] = True
 
+      cfg['DeviceProperties']['Add'] = {}
+      cfg['DeviceProperties']['Delete'] = {}
+
+      # No third-party kexts required (QEMU isa-applesmc provides SMC natively)
+      cfg['Kernel']['Add'] = []
+      cfg['Kernel']['Block'] = []
+      cfg['Kernel']['Force'] = []
+      cfg['Kernel']['Patch'] = []
+      cfg['Kernel']['Emulate']['DummyPowerManagement'] = True
+      cfg['Kernel']['Quirks']['ForceSecureBootScheme'] = True
+      cfg['Kernel']['Quirks']['ProvideCurrentCpuInfo'] = True
+
       # Auto-boot default OS/Recovery entry quickly via builtin text picker
       cfg['Misc']['Boot']['PickerMode'] = 'Builtin'
+      cfg['Misc']['Boot']['PollAppleHotKeys'] = True
       cfg['Misc']['Boot']['Timeout'] = 2
-
-      # iMac20,1 is natively supported by macOS Tahoe (iMac19,1 was dropped)
-      cfg['PlatformInfo']['Generic']['SystemProductName'] = 'iMac20,1'
+      cfg['Misc']['Debug']['Target'] = 0
+      cfg['Misc']['Entries'] = []
+      cfg['Misc']['Tools'] = []
+      # Scan APFS and HFS+ volumes only (exclude FAT32 ESP to prevent OpenCore boot-loop)
+      cfg['Misc']['Security']['AllowSetDefault'] = True
+      cfg['Misc']['Security']['ScanPolicy'] = 0x301
+      cfg['Misc']['Security']['SecureBootModel'] = 'Disabled'
+      cfg['Misc']['Security']['Vault'] = 'Optional'
 
       # Disable TLB flush timeout panics under KVM host scheduling load
       nvram_apple = cfg['NVRAM']['Add']['7C436110-AB2A-4BBB-A880-FE41995C9F82']
       nvram_apple['boot-args'] = 'keepsyms=1 tlbto_us=0 serial=3'
+      nvram_apple['prev-lang:kbd'] = b'en-US:0'
+
+      # iMac20,1 is natively supported by macOS Tahoe (iMac19,1 was dropped)
+      cfg['PlatformInfo']['Generic']['SystemProductName'] = 'iMac20,1'
+
+      cfg['UEFI']['APFS']['MinDate'] = -1
+      cfg['UEFI']['APFS']['MinVersion'] = -1
+      drv_template = next(d for d in cfg['UEFI']['Drivers'] if d.get('Path') == 'OpenRuntime.efi')
+      cfg['UEFI']['Drivers'] = [
+          {**drv_template, 'Comment': drv, 'Enabled': True, 'LoadEarly': False, 'Path': drv}
+          for drv in ('OpenHfsPlus.efi', 'OpenRuntime.efi')
+      ]
+      cfg['UEFI']['Output']['Resolution'] = ""
+      cfg['UEFI']['ReservedMemory'] = []
 
       with open(sys.argv[2], 'wb') as f:
           plistlib.dump(cfg, f)
     '';
-  in pkgs.runCommand "OpenCore-patched.qcow2" {} ''
-    ${qemu}/bin/qemu-img convert -f qcow2 -O raw ${osxkvm}/OpenCore/OpenCore.qcow2 oc.raw
-    OFFSET=$(${pkgs.util-linux}/bin/fdisk -l oc.raw | ${pkgs.gawk}/bin/awk '/oc.raw1/ {print $2 * 512}')
-    ${pkgs.mtools}/bin/mcopy -i oc.raw@@$OFFSET ::/EFI/OC/config.plist config.plist
-    ${pkgs.python3}/bin/python3 ${patchConfigPy} config.plist config_new.plist
-    ${pkgs.mtools}/bin/mcopy -o -i oc.raw@@$OFFSET config_new.plist ::/EFI/OC/config.plist
+  in pkgs.runCommand "OpenCore.qcow2" {} ''
+    ${pkgs.python3}/bin/python3 ${generateConfigPy} ${opencore}/share/opencore/Sample.plist config.plist
+    ${opencore}/bin/ocvalidate config.plist
+
+    # Build a 40 MiB GPT disk with a 38 MiB FAT32 EFI System Partition (>65525 clusters for valid FAT32)
+    truncate -s 40M oc.raw
+    ${pkgs.parted}/bin/parted -s oc.raw mklabel gpt mkpart EFI fat32 1MiB 39MiB set 1 esp on
+    OFFSET=$((2048 * 512))
+    SIZE_KB=$((38 * 1024))
+    ${pkgs.dosfstools}/bin/mkfs.vfat -F 32 -n EFI -S 512 --offset 2048 oc.raw "$SIZE_KB"
+    ${pkgs.mtools}/bin/mmd -i oc.raw@@$OFFSET ::/EFI ::/EFI/BOOT ::/EFI/OC ::/EFI/OC/ACPI ::/EFI/OC/Drivers
+    ${pkgs.mtools}/bin/mcopy -i oc.raw@@$OFFSET ${opencore}/share/opencore/EFI/BOOT/BOOTx64.efi ::/EFI/BOOT/BOOTx64.efi
+    ${pkgs.mtools}/bin/mcopy -i oc.raw@@$OFFSET ${opencore}/share/opencore/EFI/OC/OpenCore.efi ::/EFI/OC/OpenCore.efi
+    ${pkgs.mtools}/bin/mcopy -i oc.raw@@$OFFSET config.plist ::/EFI/OC/config.plist
+    ${pkgs.mtools}/bin/mcopy -i oc.raw@@$OFFSET ${opencore}/share/opencore/EFI/OC/ACPI/SSDT-EC.aml ::/EFI/OC/ACPI/SSDT-EC.aml
+    ${pkgs.mtools}/bin/mcopy -i oc.raw@@$OFFSET ${opencore}/share/opencore/EFI/OC/Drivers/OpenRuntime.efi ::/EFI/OC/Drivers/OpenRuntime.efi
+    ${pkgs.mtools}/bin/mcopy -i oc.raw@@$OFFSET ${opencore}/share/opencore/EFI/OC/Drivers/OpenHfsPlus.efi ::/EFI/OC/Drivers/OpenHfsPlus.efi
     ${qemu}/bin/qemu-img convert -f raw -O qcow2 oc.raw $out
   '';
 
@@ -447,6 +496,7 @@ rec {
         hdd = "$out/hdd.qcow2";
         vars = "$out/vars.qcow2";
       }}
+      VM_PID=$(<vm.pid)
       echo 'Waiting for install to finish...'
       (
         tail -F serial.log 2>/dev/null | ${pkgs.python3}/bin/python3 -u -c '
@@ -464,15 +514,14 @@ for ch in iter(lambda: sys.stdin.buffer.read(1), b""):
 ' || true
       ) &
       LOG_PID=$!
-      timeout 3h tail --pid=$(<vm.pid) -f /dev/null || {
+      timeout 3h tail --pid="$VM_PID" -f /dev/null || {
         kill $LOG_PID 2>/dev/null || true
         echo 'Install timed out! Last lines of serial.log:'
         tr -d '\0\r' < serial.log | tail -n 80 || true
-        kill $(<vm.pid) 2>/dev/null || true
+        kill "$VM_PID" 2>/dev/null || true
         exit 1
       }
       kill $LOG_PID 2>/dev/null || true
-      wait $(<vm.pid)
     '';
 
     step =
@@ -635,9 +684,19 @@ for ch in iter(lambda: sys.stdin.buffer.read(1), b""):
     ${plist2json}/bin/plist2json < ${fixed} > $out
   '';
 
-  osxkvm = pkgs.fetchgit {
-    inherit (fixeds.fetchgit."https://github.com/kholia/OSX-KVM.git") url rev sha256;
+  openCoreSrc = pkgs.fetchgit {
+    inherit (fixeds.fetchgit."https://github.com/acidanthera/OpenCorePkg.git##latest_release") url rev sha256;
     fetchSubmodules = false;
+  };
+
+  audkSrc = pkgs.fetchgit {
+    inherit (fixeds.fetchgit."https://github.com/acidanthera/audk.git") url rev sha256;
+    fetchSubmodules = false;
+  };
+
+  opencore = pkgs.callPackage ./opencore.nix {
+    inherit openCoreSrc audkSrc;
+    version = fixeds.fetchgit."https://github.com/acidanthera/OpenCorePkg.git##latest_release".tag;
   };
 
   plist2json = pkgs.callPackage ./plist2json {};
