@@ -91,6 +91,60 @@
       "sha256": "10dhcnspgs38221ihnxhm5msx8ljairpxbhkkxydcyph3m6xixyg",
       "url": "https://swcdn.apple.com/content/downloads/26/37/001-68446/r1dbqtmf3mtpikjnd04cq31p4jk91dceh8/BaseSystem.dmg"
     },
+    "https://swcdn.apple.com/content/downloads/33/19/140-17812-A_21ZLMMLY4E/zu3xwktttpoe71qiawhzgzvqss6rovawsa/CLTools_Executables_Universal.pkg": {
+      "ignore_last_modified": true,
+      "name": "CLTools_Executables_Universal.pkg",
+      "sha256": "0bjpnipwj0c9qvg7c7bwmp8ppzjqpz34qz6yafanv59p0g16lj51",
+      "url": "https://swcdn.apple.com/content/downloads/33/19/140-17812-A_21ZLMMLY4E/zu3xwktttpoe71qiawhzgzvqss6rovawsa/CLTools_Executables_Universal.pkg"
+    },
+    "https://swcdn.apple.com/content/downloads/33/19/140-17812-A_21ZLMMLY4E/zu3xwktttpoe71qiawhzgzvqss6rovawsa/CLTools_SwiftBackDeploy.pkg": {
+      "ignore_last_modified": true,
+      "name": "CLTools_SwiftBackDeploy.pkg",
+      "sha256": "1kvz6xhxv7xq48p6sxmr3adjcry3ww9jjdnjacldxjxrzzcl4chw",
+      "url": "https://swcdn.apple.com/content/downloads/33/19/140-17812-A_21ZLMMLY4E/zu3xwktttpoe71qiawhzgzvqss6rovawsa/CLTools_SwiftBackDeploy.pkg"
+    },
+    "https://swcdn.apple.com/content/downloads/33/19/140-17812-A_21ZLMMLY4E/zu3xwktttpoe71qiawhzgzvqss6rovawsa/CLTools_macOSLMOS_SDK.pkg": {
+      "ignore_last_modified": true,
+      "name": "CLTools_macOSLMOS_SDK.pkg",
+      "sha256": "0lwpmddgw345r2afjsi4zba6d1pi3p4zb9y962wmfjnwzh45v0q7",
+      "url": "https://swcdn.apple.com/content/downloads/33/19/140-17812-A_21ZLMMLY4E/zu3xwktttpoe71qiawhzgzvqss6rovawsa/CLTools_macOSLMOS_SDK.pkg"
+    },
+    "https://swcdn.apple.com/content/downloads/33/19/140-17812-A_21ZLMMLY4E/zu3xwktttpoe71qiawhzgzvqss6rovawsa/CLTools_macOSNMOS_SDK.pkg": {
+      "ignore_last_modified": true,
+      "name": "CLTools_macOSNMOS_SDK.pkg",
+      "sha256": "1chy29ys0k6z4b2qm7b3q1i7pw5c82h1dckan9wdcg514wxkbgny",
+      "url": "https://swcdn.apple.com/content/downloads/33/19/140-17812-A_21ZLMMLY4E/zu3xwktttpoe71qiawhzgzvqss6rovawsa/CLTools_macOSNMOS_SDK.pkg"
+    },
+    "https://swcdn.apple.com/content/downloads/33/19/140-17812-A_21ZLMMLY4E/zu3xwktttpoe71qiawhzgzvqss6rovawsa/CLTools_macOS_DevSDK_Remove_macOS110.pkg": {
+      "ignore_last_modified": true,
+      "name": "CLTools_macOS_DevSDK_Remove_macOS110.pkg",
+      "sha256": "1bm4xr8j7yan8khng6sfqina895zkjpikkdi8c4f1i9g1dq5jsqq",
+      "url": "https://swcdn.apple.com/content/downloads/33/19/140-17812-A_21ZLMMLY4E/zu3xwktttpoe71qiawhzgzvqss6rovawsa/CLTools_macOS_DevSDK_Remove_macOS110.pkg"
+    },
+    "https://swcdn.apple.com/content/downloads/33/19/140-17812-A_21ZLMMLY4E/zu3xwktttpoe71qiawhzgzvqss6rovawsa/CLTools_macOS_DevSDK_Remove_macOS12.pkg": {
+      "ignore_last_modified": true,
+      "name": "CLTools_macOS_DevSDK_Remove_macOS12.pkg",
+      "sha256": "0w31jm1c1fm91grlrzx19gs5h0334m47gwczxc27p2srg72pi841",
+      "url": "https://swcdn.apple.com/content/downloads/33/19/140-17812-A_21ZLMMLY4E/zu3xwktttpoe71qiawhzgzvqss6rovawsa/CLTools_macOS_DevSDK_Remove_macOS12.pkg"
+    },
+    "https://swcdn.apple.com/content/downloads/33/19/140-17812-A_21ZLMMLY4E/zu3xwktttpoe71qiawhzgzvqss6rovawsa/CLTools_macOS_DevSDK_Remove_macOS13.pkg": {
+      "ignore_last_modified": true,
+      "name": "CLTools_macOS_DevSDK_Remove_macOS13.pkg",
+      "sha256": "1c16s7znn6qhnh56lb389kv3vjx4b3g4vl80j0scg30y7n63pkfx",
+      "url": "https://swcdn.apple.com/content/downloads/33/19/140-17812-A_21ZLMMLY4E/zu3xwktttpoe71qiawhzgzvqss6rovawsa/CLTools_macOS_DevSDK_Remove_macOS13.pkg"
+    },
+    "https://swcdn.apple.com/content/downloads/33/19/140-17812-A_21ZLMMLY4E/zu3xwktttpoe71qiawhzgzvqss6rovawsa/CLTools_macOS_DevSDK_Remove_macOS14.pkg": {
+      "ignore_last_modified": true,
+      "name": "CLTools_macOS_DevSDK_Remove_macOS14.pkg",
+      "sha256": "0xqc9xmb1b20p884n77b6j58rzs1rch36n51rskk0ljz9g9636n1",
+      "url": "https://swcdn.apple.com/content/downloads/33/19/140-17812-A_21ZLMMLY4E/zu3xwktttpoe71qiawhzgzvqss6rovawsa/CLTools_macOS_DevSDK_Remove_macOS14.pkg"
+    },
+    "https://swcdn.apple.com/content/downloads/33/19/140-17812-A_21ZLMMLY4E/zu3xwktttpoe71qiawhzgzvqss6rovawsa/CLTools_macOS_SDK.pkg": {
+      "ignore_last_modified": true,
+      "name": "CLTools_macOS_SDK.pkg",
+      "sha256": "13mikbzw3d1w25c7xfxsl4lf7y9002malk71ra6sxc5mdmia4cjq",
+      "url": "https://swcdn.apple.com/content/downloads/33/19/140-17812-A_21ZLMMLY4E/zu3xwktttpoe71qiawhzgzvqss6rovawsa/CLTools_macOS_SDK.pkg"
+    },
     "https://swcdn.apple.com/content/downloads/46/21/001-89745-A_56FM390IW5/v1um2qppgfdnam2e9cdqcqu2r6k8aa3lis/CLTools_macOSNMOS_SDK.smd": {
       "ignore_etag": true,
       "ignore_last_modified": true,
@@ -238,6 +292,13 @@
       "sha256": "0lmnxv288406ac6cza8lmb1rqpxjxv28s3gpakx1n3fq60dizzbk",
       "url": "https://swdist.apple.com/content/downloads/08/44/041-90855-A_452WLVQACP/mzfvoi59bljh3w4w4lvwenfk0r1a2f7212/041-90855.English.dist"
     },
+    "https://swdist.apple.com/content/downloads/09/08/047-91568-A_Y1CFZWQCD4/4xekpyz43i26dbp4enxfro8eb1q7wiujh5/047-91568.English.dist": {
+      "ignore_etag": true,
+      "ignore_last_modified": true,
+      "name": "047-91568.English.dist",
+      "sha256": "0cd1hp9lfz6l43k7864f3f0rka8j5bzxrk0d1c0wa9xd19h1yszq",
+      "url": "https://swdist.apple.com/content/downloads/09/08/047-91568-A_Y1CFZWQCD4/4xekpyz43i26dbp4enxfro8eb1q7wiujh5/047-91568.English.dist"
+    },
     "https://swdist.apple.com/content/downloads/09/46/093-22004-A_QNZEDC334I/phigx2zvoggml6sh79my4y51fnvgy8hix4/093-22004.English.dist": {
       "ignore_etag": true,
       "ignore_last_modified": true,
@@ -349,6 +410,13 @@
       "name": "142-50013.English.dist",
       "sha256": "15lcdpwihinwkhg47cdvpnd2p37935kgcsj8m9a0s6w9lbnnzkp9",
       "url": "https://swdist.apple.com/content/downloads/31/10/142-50013-A_0GMSQ8FVZX/kpmee5466o6dmojjdqw34x6ckj6b332of6/142-50013.English.dist"
+    },
+    "https://swdist.apple.com/content/downloads/33/19/140-17812-A_21ZLMMLY4E/zu3xwktttpoe71qiawhzgzvqss6rovawsa/140-17812.English.dist": {
+      "ignore_etag": true,
+      "ignore_last_modified": true,
+      "name": "140-17812.English.dist",
+      "sha256": "09571hsrqp3ilgy4qq9q1ibjv7cskcx82fz0y65r6fb91v3a0k59",
+      "url": "https://swdist.apple.com/content/downloads/33/19/140-17812-A_21ZLMMLY4E/zu3xwktttpoe71qiawhzgzvqss6rovawsa/140-17812.English.dist"
     },
     "https://swdist.apple.com/content/downloads/34/54/041-88800-A_HLMBDM42FL/anrmoj880qkj0lbybqm0c3830p70nawjrv/041-88800.English.dist": {
       "ignore_etag": true,

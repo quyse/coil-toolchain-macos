@@ -61,15 +61,33 @@ rec {
   ];
 
   allCLToolsInstallers = lib.pipe products [
-    (lib.filterAttrs (key: product: lib.strings.match ".+CLTools.+" (product.ServerMetadataURL or "") != null))
-    (lib.mapAttrsToList (key: product: let
-      metadataPlist = fetchPlist product.ServerMetadataURL;
-      metadata = lib.importJSON metadataPlist;
-      title = metadata.localization.English.title;
-      version = metadata."CFBundleShortVersionString";
-    in {
-      inherit key title version metadataPlist;
-    }))
+    (lib.filterAttrs (key: product:
+      (lib.strings.match ".+CLTools.+" (product.ServerMetadataURL or "") != null)
+      || (lib.any (pkg: lib.hasInfix "CLTools" (pkg.URL or "")) (product.Packages or [])
+          && (product.Distributions or {}) ? English)
+    ))
+    (lib.mapAttrsToList (key: product:
+      if product ? ServerMetadataURL then let
+        metadataPlist = fetchPlist product.ServerMetadataURL;
+        metadata = lib.importJSON metadataPlist;
+        title = metadata.localization.English.title;
+        version = metadata."CFBundleShortVersionString";
+      in {
+        inherit key title version metadataPlist;
+      } else let
+        distributionXml = fetchFixed {
+          url = product.Distributions.English;
+        };
+        content = builtins.readFile distributionXml;
+        titleMatch = builtins.match ''.*"SU_TITLE"[[:space:]]*=[[:space:]]*"([^"]+)".*'' content;
+        versMatch = builtins.match ''.*"SU_VERS"[[:space:]]*=[[:space:]]*"([^"]+)".*'' content;
+        title = assert titleMatch != null; lib.head titleMatch;
+        version = assert versMatch != null; lib.head versMatch;
+      in {
+        inherit key title version;
+        metadataPlist = distributionXml;
+      }
+    ))
   ];
 
   clToolsInstallersByVersion = lib.pipe allCLToolsInstallers [
@@ -101,14 +119,72 @@ rec {
     lib.concatStrings
   ];
 
-  macosPackages = { version, baseSystemVersion }: let
-    baseSystem = osInstallersByVersion."${baseSystemVersion}";
-    findSinglePackage = name: with lib;
-      (findSingle (p: last (splitString "/" p.URL) == name) null null baseSystem.Packages).URL;
-    baseSystemImage = fetchFixed {
-      url = findSinglePackage "BaseSystem.dmg";
-      skipOnDryRun = true;
-    };
+  openCoreImage = let
+    patchConfigPy = pkgs.writeText "patch_opencore_config.py" ''
+      import plistlib, sys
+
+      with open(sys.argv[1], 'rb') as f:
+          cfg = plistlib.load(f)
+
+      # Keep only SSDT-EC.aml (other SSDTs listed in OSX-KVM config.plist are absent)
+      cfg['ACPI']['Add'] = [e for e in cfg['ACPI']['Add'] if e['Path'] == 'SSDT-EC.aml']
+      # Ensure reliable reboot/shutdown on QEMU q35 without hanging at MACH Reboot
+      cfg['ACPI']['Quirks']['FadtEnableReset'] = True
+
+      # Remove bundled/nonexistent kexts (QEMU isa-applesmc provides SMC natively)
+      cfg['Kernel']['Add'] = []
+
+      # Scan APFS and HFS+ volumes only (exclude FAT32 ESP to prevent OpenCore boot-loop)
+      cfg['Misc']['Security']['ScanPolicy'] = 0x301
+
+      # Booter quirks required by modern nixpkgs OVMF (EDK2 MATs/W^X)
+      bq = cfg['Booter']['Quirks']
+      bq['AvoidRuntimeDefrag'] = True
+      bq['EnableWriteUnprotector'] = False
+      bq['ProvideCustomSlide'] = True
+      bq['RebuildAppleMemoryMap'] = True
+      bq['SetupVirtualMap'] = True
+      bq['SyncRuntimePermissions'] = True
+
+      # Auto-boot default OS/Recovery entry quickly via builtin text picker
+      cfg['Misc']['Boot']['PickerMode'] = 'Builtin'
+      cfg['Misc']['Boot']['Timeout'] = 2
+
+      # iMac20,1 is natively supported by macOS Tahoe (iMac19,1 was dropped)
+      cfg['PlatformInfo']['Generic']['SystemProductName'] = 'iMac20,1'
+
+      # Disable TLB flush timeout panics under KVM host scheduling load
+      nvram_apple = cfg['NVRAM']['Add']['7C436110-AB2A-4BBB-A880-FE41995C9F82']
+      nvram_apple['boot-args'] = 'keepsyms=1 tlbto_us=0 serial=3'
+
+      with open(sys.argv[2], 'wb') as f:
+          plistlib.dump(cfg, f)
+    '';
+  in pkgs.runCommand "OpenCore-patched.qcow2" {} ''
+    ${qemu}/bin/qemu-img convert -f qcow2 -O raw ${osxkvm}/OpenCore/OpenCore.qcow2 oc.raw
+    OFFSET=$(${pkgs.util-linux}/bin/fdisk -l oc.raw | ${pkgs.gawk}/bin/awk '/oc.raw1/ {print $2 * 512}')
+    ${pkgs.mtools}/bin/mcopy -i oc.raw@@$OFFSET ::/EFI/OC/config.plist config.plist
+    ${pkgs.python3}/bin/python3 ${patchConfigPy} config.plist config_new.plist
+    ${pkgs.mtools}/bin/mcopy -o -i oc.raw@@$OFFSET config_new.plist ::/EFI/OC/config.plist
+    ${qemu}/bin/qemu-img convert -f raw -O qcow2 oc.raw $out
+  '';
+
+  macosPackages = { version, baseSystemVersion ? null }: let
+    findSinglePackage = installer: name: with lib;
+      (findSingle (p: last (splitString "/" p.URL) == name) null null installer.Packages).URL;
+    baseSystemImage = if baseSystemVersion != null then
+      fetchFixed {
+        url = findSinglePackage osInstallersByVersion."${baseSystemVersion}" "BaseSystem.dmg";
+        skipOnDryRun = true;
+      }
+    else let
+      installAssistantPkg = fetchFixed {
+        url = findSinglePackage osInstallersByVersion."${version}" "InstallAssistant.pkg";
+        skipOnDryRun = true;
+      };
+    in runCommandOrSkipOnDryRun "BaseSystem_${version}.dmg" {} ''
+      ${pkgs.python3}/bin/python3 ${./extract_basesystem.py} ${installAssistantPkg} $out
+    '';
 
     iso = runCommandOrSkipOnDryRun "fullInstaller.iso" {} ''
       mkdir -p iso/installer.pkg
@@ -132,9 +208,9 @@ rec {
         "-name ${name}"
         "-enable-kvm"
         "-pidfile vm.pid"
-        "-smp 4,cores=2,threads=2,sockets=1"
+        "-smp 4,cores=4,threads=1,sockets=1"
         "-m 8G"
-        "-cpu Penryn,kvm=on,vendor=GenuineIntel,+invtsc,vmware-cpuid-freq=on,+pcid,+ssse3,+sse4.2,+popcnt,+avx,+aes,+xsave,+xsaveopt,check"
+        "-cpu Skylake-Client,-hle,-rtm,kvm=on,vendor=GenuineIntel,+invtsc,vmware-cpuid-freq=on,+pcid,+ssse3,+sse4.2,+popcnt,+avx,+aes,+xsave,+xsaveopt,check"
         "-machine type=q35,accel=kvm"
 
         # magic string
@@ -143,20 +219,20 @@ rec {
         "-smbios type=2"
         "-device vmware-svga"
         "-rtc base=utc,clock=vm"
-        "-usb -device usb-kbd -device usb-mouse"
+        "-device qemu-xhci,id=xhci"
+        "-device usb-kbd,bus=xhci.0 -device usb-tablet,bus=xhci.0"
         "-device usb-ehci,id=ehci"
-        "-device nec-usb-xhci,id=xhci"
-        "-global nec-usb-xhci.msi=off"
         "-global ICH9-LPC.acpi-pci-hotplug-with-bridge-support=off"
         "-device ich9-ahci,id=sata"
         "-drive if=pflash,format=raw,readonly=on,file=${pkgs.OVMF.fd}/FV/OVMF_CODE.fd"
         "-drive if=pflash,format=qcow2,file=${vars}"
-        "-drive id=OpenCoreBoot,if=none,snapshot=on,format=qcow2,file=${osxkvm}/OpenCore/OpenCore.qcow2"
+        "-drive id=OpenCoreBoot,if=none,snapshot=on,format=qcow2,file=${openCoreImage}"
         "-device ide-hd,bus=sata.0,drive=OpenCoreBoot,model=OpenCoreBoot"
         "-drive id=MacHDD,if=none,file=${hdd},format=qcow2,cache=unsafe,discard=unmap,detect-zeroes=unmap"
         "-device ide-hd,bus=sata.1,drive=MacHDD,model=MacHDD"
         "-netdev user,id=net0,hostfwd=tcp:127.0.0.1:${vmSshPort}-:22"
-        "-device virtio-net,netdev=net0,id=net0"
+        "-device virtio-net-pci,netdev=net0,id=net0"
+        "-serial file:serial.log"
       ]
       ++ lib.optional (qmpSocket != null) "-qmp unix:${qmpSocket},server,nowait"
       ++ lib.optionals (iso != null) [
@@ -190,31 +266,38 @@ rec {
     '';
 
     initScript = pkgs.writeScript "initScript.sh" ''
-      # format drives
+      #!/bin/bash
+      exec >/dev/console 2>&1
+      set -euo pipefail
+
+      # format physical drives (collect before formatting so synthesized APFS containers are skipped)
+      PHYSICAL_DISKS=$(diskutil list physical | awk '/^\/dev\/disk/ {print $1}')
       processDisk () {
-        diskutil info -plist $1 > /tmp/sizeinfo
-        MediaName="$(/usr/libexec/PlistBuddy -c 'Print :MediaName' /tmp/sizeinfo)"
+        diskutil info -plist "$1" > /tmp/sizeinfo 2>/dev/null || return 0
+        MediaName="$(/usr/libexec/PlistBuddy -c 'Print :MediaName' /tmp/sizeinfo 2>/dev/null || true)"
         if [ "$MediaName" = 'MacHDD' ]
         then
           echo "Formatting MacHDD ($1)..."
-          diskutil eraseDisk APFSX MacHDD GPT $1
+          diskutil eraseDisk APFSX MacHDD GPT "$1"
         fi
         if [ "$MediaName" = 'InstallHDD' ]
         then
           echo "Formatting InstallHDD ($1)..."
-          diskutil eraseDisk APFSX InstallHDD GPT $1
+          diskutil eraseDisk APFSX InstallHDD GPT "$1"
         fi
       }
-      # drives should have small indexes
-      processDisk /dev/disk0
-      processDisk /dev/disk1
-      processDisk /dev/disk2
-      processDisk /dev/disk3
+      for d in $PHYSICAL_DISKS; do
+        processDisk "$d"
+      done
 
       # work around bug in installer postinstall scripts
       ln -s /Volumes/InstallHDD/Applications /Volumes/InstallHDDApplications
-      # unpack installer
-      installer -pkg /Volumes/CDROM/installer.pkg/*.dist -target /Volumes/InstallHDD
+      # unpack installer (modern .dist volumeCheck rejects empty volumes, so install InstallAssistant.pkg directly when present)
+      if [ -f /Volumes/CDROM/installer.pkg/InstallAssistant.pkg ]; then
+        installer -pkg /Volumes/CDROM/installer.pkg/InstallAssistant.pkg -target /Volumes/InstallHDD
+      else
+        installer -pkg /Volumes/CDROM/installer.pkg/*.dist -target /Volumes/InstallHDD
+      fi
       # run installer
       /Volumes/InstallHDD/Applications/Install\ macOS\ *.app/Contents/Resources/startosinstall \
         --agreetolicense --nointeraction --forcequitapps \
@@ -225,47 +308,77 @@ rec {
     postinstallPackage = let
       postinstallScript = pkgs.writeScript "postinstall.sh" ''
         #!/bin/bash
+        exec >/dev/console 2>&1
+        set -ux
 
-        set -eu
+        echo "=== COIL BOOTSTRAP POSTINSTALL STARTED target=$3 ==="
+
+        if [ -f "$3/private/var/db/.CoilBootstrapDone" ]; then
+          echo "=== COIL BOOTSTRAP ALREADY DONE, EXITING ==="
+          exit 0
+        fi
 
         PlistBuddy=/usr/libexec/PlistBuddy
         target_ds_node="$3/private/var/db/dslocal/nodes/Default"
 
         # disable welcome screen
-        touch "$3/private/var/db/.AppleSetupDone"
-        touch "$3/var/db/.AppleSetupDone"
+        touch "$3/private/var/db/.AppleSetupDone" || true
+        touch "$3/var/db/.AppleSetupDone" || true
 
         # disable power saving stuff
-        pmset -a displaysleep 0 disksleep 0 sleep 0 womp 0
-        defaults -currentHost write com.apple.screensaver idleTime 0
+        pmset -a displaysleep 0 disksleep 0 sleep 0 womp 0 || true
+        defaults -currentHost write com.apple.screensaver idleTime 0 || true
 
         # create user
-        sysadminctl -addUser ${vmUser} -password ${vmUserPassword} -admin
+        sysadminctl -addUser ${vmUser} -password ${vmUserPassword} -admin || true
+        if ! id ${vmUser} >/dev/null 2>&1; then
+          dscl . -create /Users/${vmUser}
+          dscl . -create /Users/${vmUser} UserShell /bin/zsh
+          dscl . -create /Users/${vmUser} RealName ${vmUser}
+          dscl . -create /Users/${vmUser} UniqueID 501
+          dscl . -create /Users/${vmUser} PrimaryGroupID 20
+          dscl . -create /Users/${vmUser} NFSHomeDirectory /Users/${vmUser}
+          dscl . -passwd /Users/${vmUser} ${vmUserPassword}
+          dscl . -append /Groups/admin GroupMembership ${vmUser}
+          createhomedir -c -u ${vmUser} || mkdir -p /Users/${vmUser}
+          chown -R ${vmUser}:staff /Users/${vmUser}
+        fi
+
         # add to sudoers
-        cp "$3/etc/sudoers" "$3/etc/sudoers.orig"
+        cp "$3/etc/sudoers" "$3/etc/sudoers.orig" || true
         echo "${vmUser} ALL=(ALL) NOPASSWD: ALL" >> "$3/etc/sudoers"
 
         # add user to admin group memberships
-        USER_GUID=$($PlistBuddy -c 'Print :generateduid:0' "$target_ds_node/users/${vmUser}.plist")
-        USER_UID=$($PlistBuddy -c 'Print :uid:0' "$target_ds_node/users/${vmUser}.plist")
-        $PlistBuddy -c 'Add :groupmembers: string '"$USER_GUID" "$target_ds_node/groups/admin.plist"
+        USER_GUID=$($PlistBuddy -c 'Print :generateduid:0' "$target_ds_node/users/${vmUser}.plist" 2>/dev/null || true)
+        if [ -n "$USER_GUID" ]; then
+          $PlistBuddy -c 'Add :groupmembers: string '"$USER_GUID" "$target_ds_node/groups/admin.plist" || true
+        fi
+
         # add user to SSH SACL group membership
+        dseditgroup -o edit -a ${vmUser} -t user com.apple.access_ssh || true
         ssh_group="$target_ds_node/groups/com.apple.access_ssh.plist"
-        $PlistBuddy -c 'Add :groupmembers array' "$ssh_group"
-        $PlistBuddy -c 'Add :groupmembers:0 string '"$USER_GUID" "$ssh_group"
-        $PlistBuddy -c 'Add :users array' "$ssh_group"
-        $PlistBuddy -c 'Add :users:0 string ${vmUser}' "$ssh_group"
+        if [ -f "$ssh_group" ] && [ -n "$USER_GUID" ]; then
+          $PlistBuddy -c 'Add :groupmembers array' "$ssh_group" || true
+          $PlistBuddy -c 'Add :groupmembers:0 string '"$USER_GUID" "$ssh_group" || true
+          $PlistBuddy -c 'Add :users array' "$ssh_group" || true
+          $PlistBuddy -c 'Add :users:0 string ${vmUser}' "$ssh_group" || true
+        fi
 
         # enable SSH
-        /bin/launchctl load -w /System/Library/LaunchDaemons/ssh.plist
-        cp /System/Library/LaunchDaemons/ssh.plist /Library/LaunchDaemons/ssh.plist
-        /usr/libexec/plistbuddy -c "set Disabled FALSE" /Library/LaunchDaemons/ssh.plist
+        /bin/launchctl enable system/com.openssh.sshd || true
+        /bin/launchctl bootstrap system /System/Library/LaunchDaemons/ssh.plist || true
+        systemsetup -f -setremotelogin on || true
+
         # authorize key
-        mkdir -p /Users/${vmUser}/.ssh
-        echo ${lib.escapeShellArg (builtins.readFile "${vmUserKey}/key.pub")} > /Users/${vmUser}/.ssh/authorized_keys
-        chown -R ${vmUser} /Users/${vmUser}/.ssh
-        chmod 700 /Users/${vmUser}/.ssh
-        chmod 600 /Users/${vmUser}/.ssh/authorized_keys
+        mkdir -p "$3/Users/${vmUser}/.ssh"
+        echo ${lib.escapeShellArg (builtins.readFile "${vmUserKey}/key.pub")} > "$3/Users/${vmUser}/.ssh/authorized_keys"
+        chown -R ${vmUser} "$3/Users/${vmUser}/.ssh" || true
+        chmod 700 "$3/Users/${vmUser}/.ssh"
+        chmod 600 "$3/Users/${vmUser}/.ssh/authorized_keys"
+
+        touch "$3/private/var/db/.CoilBootstrapDone" || true
+        echo "=== COIL BOOTSTRAP POSTINSTALL FINISHED, POWERING OFF ==="
+        sync
 
         # poweroff
         shutdown -h now
@@ -335,7 +448,30 @@ rec {
         vars = "$out/vars.qcow2";
       }}
       echo 'Waiting for install to finish...'
-      timeout 1h tail --pid=$(<vm.pid) -f /dev/null
+      (
+        tail -F serial.log 2>/dev/null | ${pkgs.python3}/bin/python3 -u -c '
+import sys
+buf = b""
+for ch in iter(lambda: sys.stdin.buffer.read(1), b""):
+    if ch in (b"\x00", b"\r"): continue
+    if ch == b"\n":
+        line = buf.decode("utf-8", "replace").strip()
+        buf = b""
+        if any(k in line for k in ("Formatting ", "installer:", "startosinstall", "Validating integrity", "Operation success - OSISUnarchive", "percent ", "COIL BOOTSTRAP", "Darwin Kernel", "panic", "PANIC", "Reboot", "shutdown -h")):
+            print(line[:200], flush=True)
+    else:
+        buf += ch
+' || true
+      ) &
+      LOG_PID=$!
+      timeout 3h tail --pid=$(<vm.pid) -f /dev/null || {
+        kill $LOG_PID 2>/dev/null || true
+        echo 'Install timed out! Last lines of serial.log:'
+        tr -d '\0\r' < serial.log | tail -n 80 || true
+        kill $(<vm.pid) 2>/dev/null || true
+        exit 1
+      }
+      kill $LOG_PID 2>/dev/null || true
       wait $(<vm.pid)
     '';
 
@@ -352,7 +488,7 @@ rec {
     , impure ? false
     }: let
       ssh_run = command: ssh_run_raw (lib.escapeShellArg command);
-      ssh_run_raw = rawCommand: "${pkgs.openssh}/bin/ssh -o StrictHostKeyChecking=no -o PubkeyAuthentication=yes -o PasswordAuthentication=no -i ${vmUserKey}/key -p ${vmSshPort} ${vmUser}@127.0.0.1 ${rawCommand}";
+      ssh_run_raw = rawCommand: "${pkgs.openssh}/bin/ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=5 -o PubkeyAuthentication=yes -o PasswordAuthentication=no -i ${vmUserKey}/key -p ${vmSshPort} ${vmUser}@127.0.0.1 ${rawCommand}";
       scp_to = src: dst: let
         srcArg = lib.escapeShellArg src;
         dstArg = lib.escapeShellArg dst;
@@ -384,7 +520,8 @@ rec {
             "-device ide-hd,bus=sata.2,drive=MountHDD,model=MountHDD"
           ];
         }}
-        for j in {1..100}
+        VM_PID=$(<vm.pid)
+        for j in {1..180}
         do
           if ${ssh_run "true"}
           then
@@ -394,10 +531,11 @@ rec {
           fi
           sleep 1
         done
-        kill -9 $(<vm.pid)
-        tail --pid=$(<vm.pid) -f /dev/null
-        rm -f ${hdd} mounthdd.qcow2 .ssh/known_hosts
-        echo "Connecting to VM: attempt $i failed"
+        echo "Connecting to VM: attempt $i failed. Last lines of serial.log:"
+        tr -d '\0\r' < serial.log | tail -n 40 || true
+        kill -9 "$VM_PID" 2>/dev/null || true
+        tail --pid="$VM_PID" -f /dev/null 2>/dev/null || true
+        rm -f ${hdd} ${vars} mounthdd.qcow2 serial.log .ssh/known_hosts
       done
       if [ "$OK" != 'ok' ]
       then
@@ -456,8 +594,7 @@ rec {
       ${ssh_run ''
         sudo shutdown -h now
       ''} || true
-      timeout 60s tail --pid=$(<vm.pid) -f /dev/null
-      wait $(<vm.pid)
+      timeout 120s tail --pid="$VM_PID" -f /dev/null
       ${afterScript}
     '';
 
@@ -472,7 +609,17 @@ rec {
         popd
       '';
       command = { mountIn, ... }: ''
-        sudo installer -pkg ${mountIn}/*.dist -target /Applications
+        # On modern macOS, `installer -pkg *.dist` rejects raw distribution XML files,
+        # so install component .pkg files directly (Executables first, then SDKs/other pkgs).
+        for pkg in ${mountIn}/CLTools_Executables*.pkg; do
+          [ -f "$pkg" ] && sudo installer -pkg "$pkg" -target /
+        done
+        for pkg in ${mountIn}/*.pkg; do
+          case "$(basename "$pkg")" in
+            CLTools_Executables*.pkg|*DevSDK_Remove*) continue ;;
+          esac
+          [ -f "$pkg" ] && sudo installer -pkg "$pkg" -target /
+        done
       '';
     };
 
@@ -507,7 +654,6 @@ rec {
   ];
   packages = macosPackages {
     version = latestOSVersion;
-    baseSystemVersion = "10.15.7"; # latest Catalina
   };
 
   latestCLToolsVersion = lib.pipe clToolsInstallersByVersion [
