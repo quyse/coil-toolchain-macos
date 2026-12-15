@@ -7,47 +7,12 @@
       "url": "https://github.com/acidanthera/OpenCorePkg.git"
     },
     "https://github.com/acidanthera/audk.git": {
-      "rev": "dfd5516702b4911f1fc1919a429d637b456df913",
-      "sha256": "0zczbxm0301vfw2fx36lbaijwmiq1bfrcacmkvyqyww8i0ilin0d",
+      "rev": "f6faced30797bfc4278f86d4b56b915b16176176",
+      "sha256": "07faq3jrp7qyn1b2zbl5sydws84w3nnqzsw1v7p9grb90n8dfry7",
       "url": "https://github.com/acidanthera/audk.git"
     }
   },
   "fetchurl": {
-    "https://swcdn.apple.com/content/downloads/02/21/142-54128-A_OWMUBNYT6S/xlorkwl2msc8dgn34ayr8dk2jm8xka68z3/InstallAssistant.pkg": {
-      "etag": "\"5E4C4696F0FC21AD7785A29A5F61442A-275\"",
-      "ignore_last_modified": true,
-      "name": "InstallAssistant.pkg",
-      "sha256": "1wsfpr8hnj4hx2qjr17s2mwlvcrxxhra20khdvwa47wcl6vm359x",
-      "url": "https://swcdn.apple.com/content/downloads/02/21/142-54128-A_OWMUBNYT6S/xlorkwl2msc8dgn34ayr8dk2jm8xka68z3/InstallAssistant.pkg"
-    },
-    "https://swcdn.apple.com/content/downloads/02/21/142-54128-A_OWMUBNYT6S/xlorkwl2msc8dgn34ayr8dk2jm8xka68z3/InstallInfo.plist": {
-      "ignore_etag": true,
-      "ignore_last_modified": true,
-      "name": "InstallInfo.plist",
-      "sha256": "0v354bgjfama2n93a9rnghj5d96hnn7s15s3yppcrymlc24llw4p",
-      "url": "https://swcdn.apple.com/content/downloads/02/21/142-54128-A_OWMUBNYT6S/xlorkwl2msc8dgn34ayr8dk2jm8xka68z3/InstallInfo.plist"
-    },
-    "https://swcdn.apple.com/content/downloads/02/21/142-54128-A_OWMUBNYT6S/xlorkwl2msc8dgn34ayr8dk2jm8xka68z3/MajorOSInfo.pkg": {
-      "etag": "\"2B4E42FFF51A23F315646E6EC708FDD3-1\"",
-      "ignore_last_modified": true,
-      "name": "MajorOSInfo.pkg",
-      "sha256": "17fqhmichq3hadhhzmsvb5qzzmjvqssgqipqa1akpzqjaxwzk3qg",
-      "url": "https://swcdn.apple.com/content/downloads/02/21/142-54128-A_OWMUBNYT6S/xlorkwl2msc8dgn34ayr8dk2jm8xka68z3/MajorOSInfo.pkg"
-    },
-    "https://swcdn.apple.com/content/downloads/02/21/142-54128-A_OWMUBNYT6S/xlorkwl2msc8dgn34ayr8dk2jm8xka68z3/UpdateBrain.zip": {
-      "etag": "\"FE70860FAEF6571F112291E780940CAD-1\"",
-      "ignore_last_modified": true,
-      "name": "UpdateBrain.zip",
-      "sha256": "0vpw9jg6kb8k740jsx6cjhdbz0j2g1czf9mgmyifviwdi0lamdkl",
-      "url": "https://swcdn.apple.com/content/downloads/02/21/142-54128-A_OWMUBNYT6S/xlorkwl2msc8dgn34ayr8dk2jm8xka68z3/UpdateBrain.zip"
-    },
-    "https://swcdn.apple.com/content/downloads/02/21/142-54128-A_OWMUBNYT6S/xlorkwl2msc8dgn34ayr8dk2jm8xka68z3/com_apple_MobileAsset_MacSoftwareUpdate.plist": {
-      "ignore_etag": true,
-      "ignore_last_modified": true,
-      "name": "com_apple_MobileAsset_MacSoftwareUpdate.plist",
-      "sha256": "0x6bgxqbxhp547s5mfijf2mw7gqnywsdmfrzc26zk3n9nzawqcvc",
-      "url": "https://swcdn.apple.com/content/downloads/02/21/142-54128-A_OWMUBNYT6S/xlorkwl2msc8dgn34ayr8dk2jm8xka68z3/com_apple_MobileAsset_MacSoftwareUpdate.plist"
-    },
     "https://swcdn.apple.com/content/downloads/02/62/071-54303-A_EU2CL1YVT7/943i95dpeyi2ghlnj2mgyq3t202t5gf18b/CLTools_macOSNMOS_SDK.smd": {
       "ignore_etag": true,
       "ignore_last_modified": true,
@@ -152,6 +117,41 @@
       "name": "CLTools_macOS_SDK.pkg",
       "sha256": "13mikbzw3d1w25c7xfxsl4lf7y9002malk71ra6sxc5mdmia4cjq",
       "url": "https://swcdn.apple.com/content/downloads/33/19/140-17812-A_21ZLMMLY4E/zu3xwktttpoe71qiawhzgzvqss6rovawsa/CLTools_macOS_SDK.pkg"
+    },
+    "https://swcdn.apple.com/content/downloads/41/14/142-74223-A_H5G5MXYK6W/pda2h5x998ukm40i2pciefgiko6caf3llw/InstallAssistant.pkg": {
+      "etag": "\"623348627C3651AA97FC279B84F75946-275\"",
+      "ignore_last_modified": true,
+      "name": "InstallAssistant.pkg",
+      "sha256": "04zj9p1q3zy1zf4z2y3dz1aiy5pq3b9y3b0gpjlkx89b65fv8h8a",
+      "url": "https://swcdn.apple.com/content/downloads/41/14/142-74223-A_H5G5MXYK6W/pda2h5x998ukm40i2pciefgiko6caf3llw/InstallAssistant.pkg"
+    },
+    "https://swcdn.apple.com/content/downloads/41/14/142-74223-A_H5G5MXYK6W/pda2h5x998ukm40i2pciefgiko6caf3llw/InstallInfo.plist": {
+      "ignore_etag": true,
+      "ignore_last_modified": true,
+      "name": "InstallInfo.plist",
+      "sha256": "0v354bgjfama2n93a9rnghj5d96hnn7s15s3yppcrymlc24llw4p",
+      "url": "https://swcdn.apple.com/content/downloads/41/14/142-74223-A_H5G5MXYK6W/pda2h5x998ukm40i2pciefgiko6caf3llw/InstallInfo.plist"
+    },
+    "https://swcdn.apple.com/content/downloads/41/14/142-74223-A_H5G5MXYK6W/pda2h5x998ukm40i2pciefgiko6caf3llw/MajorOSInfo.pkg": {
+      "etag": "\"C23BA8FD68AF8311DAEE4BCBF618E425-1\"",
+      "ignore_last_modified": true,
+      "name": "MajorOSInfo.pkg",
+      "sha256": "118k1r1pbckqmfjkgzrrdb4npjycsr6hkmdahs4nwfm9lps14li6",
+      "url": "https://swcdn.apple.com/content/downloads/41/14/142-74223-A_H5G5MXYK6W/pda2h5x998ukm40i2pciefgiko6caf3llw/MajorOSInfo.pkg"
+    },
+    "https://swcdn.apple.com/content/downloads/41/14/142-74223-A_H5G5MXYK6W/pda2h5x998ukm40i2pciefgiko6caf3llw/UpdateBrain.zip": {
+      "etag": "\"625C3E8D44E3F46C3589567009AA333B-1\"",
+      "ignore_last_modified": true,
+      "name": "UpdateBrain.zip",
+      "sha256": "0fyy1p6fwhwbjqlyx6lr8rcnf3iz9q748lf7jqp2cm9ng9ncyfgj",
+      "url": "https://swcdn.apple.com/content/downloads/41/14/142-74223-A_H5G5MXYK6W/pda2h5x998ukm40i2pciefgiko6caf3llw/UpdateBrain.zip"
+    },
+    "https://swcdn.apple.com/content/downloads/41/14/142-74223-A_H5G5MXYK6W/pda2h5x998ukm40i2pciefgiko6caf3llw/com_apple_MobileAsset_MacSoftwareUpdate.plist": {
+      "ignore_etag": true,
+      "ignore_last_modified": true,
+      "name": "com_apple_MobileAsset_MacSoftwareUpdate.plist",
+      "sha256": "18lhq0r5wa7qbrcxnpp2ksj638lk9wsfgabvm7r0fafa4229iak9",
+      "url": "https://swcdn.apple.com/content/downloads/41/14/142-74223-A_H5G5MXYK6W/pda2h5x998ukm40i2pciefgiko6caf3llw/com_apple_MobileAsset_MacSoftwareUpdate.plist"
     },
     "https://swcdn.apple.com/content/downloads/46/21/001-89745-A_56FM390IW5/v1um2qppgfdnam2e9cdqcqu2r6k8aa3lis/CLTools_macOSNMOS_SDK.smd": {
       "ignore_etag": true,
@@ -279,6 +279,13 @@
       "sha256": "1p9f8bh1dj5csvpap34186ndzj94v1dkf4qa00irghxzf4gpv2nk",
       "url": "https://swdist.apple.com/content/downloads/13/30/140-88558-A_TN3FIE7J63/p61cqj3ktmcqilz3q64ls4ekp1os9c8qbp/140-88558.English.dist"
     },
+    "https://swdist.apple.com/content/downloads/14/21/142-81311-A_95T7MUXHJI/cs1e1tighchvfvkr9nds7jeljkl08cf1e5/142-81311.English.dist": {
+      "ignore_etag": true,
+      "ignore_last_modified": true,
+      "name": "142-81311.English.dist",
+      "sha256": "1b949wbjn2nw0qsyiqy2l33bawbnvg6d24lwagyxrga024v3r6c8",
+      "url": "https://swdist.apple.com/content/downloads/14/21/142-81311-A_95T7MUXHJI/cs1e1tighchvfvkr9nds7jeljkl08cf1e5/142-81311.English.dist"
+    },
     "https://swdist.apple.com/content/downloads/14/38/042-45246-A_NLFOFLCJFZ/jk992zbv98sdzz3rgc7mrccjl3l22ruk1c/042-45246.English.dist": {
       "ignore_etag": true,
       "ignore_last_modified": true,
@@ -306,6 +313,13 @@
       "name": "001-51042.English.dist",
       "sha256": "1ida0y0bjx6ifw9sddrmf80va09vzd7q1cfqvg6ixaq1crqw5mcz",
       "url": "https://swdist.apple.com/content/downloads/20/55/001-51042-A_2EJTJOSUC2/rsvf13iphg5lvcqcysqcarv8cvddq8igek/001-51042.English.dist"
+    },
+    "https://swdist.apple.com/content/downloads/23/16/142-73801-A_0DHIZZEYHL/j965qb841nvd926ss308m4recrivzmfo6g/142-73801.English.dist": {
+      "ignore_etag": true,
+      "ignore_last_modified": true,
+      "name": "142-73801.English.dist",
+      "sha256": "1hpjkanjdvrcvzvqhsj3c8abyddzfll8vpf3kala3vncmx5xf9qn",
+      "url": "https://swdist.apple.com/content/downloads/23/16/142-73801-A_0DHIZZEYHL/j965qb841nvd926ss308m4recrivzmfo6g/142-73801.English.dist"
     },
     "https://swdist.apple.com/content/downloads/23/45/001-36735-A_IRCLJ5YYKF/z8vka6xfykydycui5b7atpc52btxmbffdn/001-36735.English.dist": {
       "ignore_etag": true,
@@ -398,6 +412,13 @@
       "sha256": "0c2v2216f1s5vrb3f90is6l5q1jcmq29dhrwf5k8lsalfq27ikcf",
       "url": "https://swdist.apple.com/content/downloads/38/31/142-50020-A_7SHECS0ACF/ncy3h2j7nwse4aoz0rjot59fp0z9s4yf3o/142-50020.English.dist"
     },
+    "https://swdist.apple.com/content/downloads/41/14/142-74223-A_H5G5MXYK6W/pda2h5x998ukm40i2pciefgiko6caf3llw/142-74223.English.dist": {
+      "ignore_etag": true,
+      "ignore_last_modified": true,
+      "name": "142-74223.English.dist",
+      "sha256": "1fw2xi0zfwg18im8kg6sisnc2fxjzg2a4zjsffm7dbymysf92mf8",
+      "url": "https://swdist.apple.com/content/downloads/41/14/142-74223-A_H5G5MXYK6W/pda2h5x998ukm40i2pciefgiko6caf3llw/142-74223.English.dist"
+    },
     "https://swdist.apple.com/content/downloads/41/23/061-26578-A_FF0C6M87LS/ylvl0phx6uy3i444qt9p57n8wz0xnylmd9/061-26578.English.dist": {
       "ignore_etag": true,
       "ignore_last_modified": true,
@@ -455,10 +476,10 @@
       "url": "https://swdist.apple.com/content/downloads/61/24/001-57224/0o1xetys5n505gocjsil5qo0p4kg939elb/001-57224.English.dist"
     },
     "https://swscan.apple.com/content/catalogs/others/index-26-15-14-13-12-10.16-10.15-10.14-10.13-10.12-10.11-10.10-10.9-mountainlion-lion-snowleopard-leopard.merged-1.sucatalog": {
-      "etag": "\"01B17CC8861B05A5D7C34BB3A1C9116F\"",
+      "etag": "\"C5AF1214447A7A969547D25BBCB8BA09\"",
       "ignore_last_modified": true,
       "name": "index-26-15-14-13-12-10.16-10.15-10.14-10.13-10.12-10.11-10.10-10.9-mountainlion-lion-snowleopard-leopard.merged-1.sucatalog",
-      "sha256": "0238spgvvlg1g64ll9q2i903k0qdv284f9y14ihssxpkyvqbj8q9",
+      "sha256": "0yvzhblr7sjg13hqzz0z35rl204sri7lnljck4kw1bx0m8z71qjs",
       "url": "https://swscan.apple.com/content/catalogs/others/index-26-15-14-13-12-10.16-10.15-10.14-10.13-10.12-10.11-10.10-10.9-mountainlion-lion-snowleopard-leopard.merged-1.sucatalog"
     }
   }
